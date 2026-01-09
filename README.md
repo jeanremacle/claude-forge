@@ -1,5 +1,10 @@
 # Claude Forge
 
+![CI Status](https://github.com/jeanremacle/claude-forge/workflows/CI/badge.svg)
+![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
+![Code Quality](https://img.shields.io/badge/pylint-10%2F10-brightgreen)
+![Security](https://img.shields.io/badge/bandit-passing-brightgreen)
+
 A scaffolding tool for Claude Code projects that creates well-structured project directories from seed prompts.
 
 ## Features
@@ -224,15 +229,94 @@ Press `F5` or go to Run & Debug panel:
 - pyenv (recommended for virtual environment management)
 - VSCode (optional, but highly recommended for development)
 
+## CI/CD
+
+This project uses GitHub Actions for continuous integration and deployment:
+
+### Automated Workflows
+
+- **CI Pipeline**: Runs on every push and PR
+  - Quality checks (ruff, black, mypy, pylint, bandit)
+  - Multi-version Python testing (3.10, 3.11, 3.12, 3.13)
+  - Security audits and vulnerability scanning
+  - Integration tests
+
+- **PR Checks**: Additional validation for pull requests
+  - Semantic PR title validation
+  - PR size warnings
+  - Automated code review
+
+- **Release Workflow**: Automated releases on version tags
+  - Creates GitHub releases with changelogs
+  - Builds distribution packages
+
+- **Dependabot**: Weekly automated dependency updates
+
+See [.github/workflows/README.md](.github/workflows/README.md) for detailed documentation.
+
+### Quality Standards
+
+All code must pass:
+- **Pylint**: 10/10 score required
+- **Mypy**: No type errors
+- **Bandit**: No security issues
+- **Black**: Consistent formatting
+- **Ruff**: All linting rules
+
 ## Contributing
 
 Contributions welcome! Please feel free to submit a Pull Request.
 
 **For Contributors:**
+
 1. Open the workspace: `code claude-forge.code-workspace`
 2. Install dev dependencies: `pip install -r requirements-dev.txt`
-3. Run quality checks: Use "Run All Quality Checks" task
-4. Ensure tests pass: Use "Run Tests" task
+3. Run quality checks locally before pushing:
+   ```bash
+   # Run all checks
+   ruff check claude-forge.py
+   black --check claude-forge.py
+   mypy claude-forge.py
+   pylint claude-forge.py
+   bandit -r claude-forge.py
+   ```
+4. Use conventional commit messages: `feat:`, `fix:`, `docs:`, etc.
+5. Keep PRs focused and under 500 lines when possible
+6. Ensure all CI checks pass before requesting review
+
+## GitHub MCP Integration
+
+Configure Claude CLI to interact with GitHub directly using the Model Context Protocol (MCP).
+
+### ⭐ Recommended: Official GitHub MCP (30 seconds!)
+
+**Easiest setup - just one command:**
+
+```bash
+claude mcp add --transport http --scope user github https://api.githubcopilot.com/mcp/
+```
+
+Then restart Claude CLI and you're done! No npm packages, no tokens, just OAuth.
+
+✅ Official GitHub support
+✅ OAuth authentication
+✅ No manual token management
+✅ Auto-updates
+
+### What You Can Do
+
+Once configured, Claude can:
+- Create and manage issues and PRs
+- Search repositories and code
+- Manage branches and files
+- View CI/CD status
+- And much more!
+
+### Documentation
+
+- **[Official Method](GITHUB_MCP_OFFICIAL.md)** - Recommended (30 seconds)
+- [Quick Start Guide](QUICK_START_MCP.md) - All methods including npm
+- [Detailed npm Guide](GITHUB_MCP_SETUP.md) - Advanced npm package setup
 
 ## License
 

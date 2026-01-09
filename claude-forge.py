@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# pylint: disable=invalid-name
 """
 Claude Forge – scaffold a new Claude Code project from a seed prompt.
 
@@ -21,11 +22,10 @@ import json
 import logging
 import os
 import re
-import subprocess
+import subprocess  # nosec B404 - subprocess is used safely for git commands only
 import sys
 from pathlib import Path
 from textwrap import dedent
-from typing import Optional
 
 # Configure logging
 logging.basicConfig(
@@ -46,7 +46,7 @@ def slugify(name: str) -> str:
 
     # Validation: ensure we have a valid slug
     if not slug or slug == "-":
-        logger.error(f"Invalid project name resulted in empty slug: '{name}'")
+        logger.error("Invalid project name resulted in empty slug: '%s'", name)
         return "claude-project"
 
     return slug
@@ -57,13 +57,13 @@ def read_file(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
     except FileNotFoundError:
-        logger.error(f"File not found: {path}")
+        logger.error("File not found: %s", path)
         sys.exit(1)
     except PermissionError:
-        logger.error(f"Permission denied reading: {path}")
+        logger.error("Permission denied reading: %s", path)
         sys.exit(1)
-    except Exception as e:
-        logger.error(f"Error reading {path}: {e}")
+    except OSError as e:
+        logger.error("Error reading %s: %s", path, e)
         sys.exit(1)
 
 
@@ -85,64 +85,63 @@ def detect_project_name(prompt_path: Path, prompt_content: str) -> str:
 def ensure_dir(path: Path, dry_run: bool = False) -> None:
     """Create directory if it doesn't exist."""
     if dry_run:
-        logger.info(f"[DRY RUN] Would create directory: {path}")
+        logger.info("[DRY RUN] Would create directory: %s", path)
         return
     path.mkdir(parents=True, exist_ok=True)
 
 
-def run_git_init(project_root: Path, commit_message: str, dry_run: bool = False) -> None:
+def run_git_init(
+    project_root: Path, commit_message: str, dry_run: bool = False
+) -> None:
     """Initialize a git repo and make the first commit."""
     if dry_run:
-        logger.info(f"[DRY RUN] Would initialize git repository in: {project_root}")
-        logger.info(f"[DRY RUN] Would create commit: '{commit_message}'")
+        logger.info("[DRY RUN] Would initialize git repository in: %s", project_root)
+        logger.info("[DRY RUN] Would create commit: '%s'", commit_message)
         return
 
     try:
         # Check if git is available
-        subprocess.run(
-            ["git", "--version"],
-            capture_output=True,
-            check=True,
-            timeout=5
+        subprocess.run(  # nosec B603, B607 - git is a trusted command
+            ["git", "--version"], capture_output=True, check=True, timeout=5
         )
 
         # Initialize repo
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 - git is a trusted command
             ["git", "init"],
             cwd=project_root,
             capture_output=True,
             check=True,
-            timeout=10
+            timeout=10,
         )
         logger.info("Initialized git repository")
 
         # Add all files
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 - git is a trusted command
             ["git", "add", "."],
             cwd=project_root,
             capture_output=True,
             check=True,
-            timeout=10
+            timeout=10,
         )
 
         # Create initial commit
-        subprocess.run(
+        subprocess.run(  # nosec B603, B607 - git with user commit message
             ["git", "commit", "-m", commit_message],
             cwd=project_root,
             capture_output=True,
             check=True,
-            timeout=10
+            timeout=10,
         )
-        logger.info(f"Created initial commit: '{commit_message}'")
+        logger.info("Created initial commit: '%s'", commit_message)
 
     except FileNotFoundError:
         logger.warning("git not found on PATH. Skipping git initialization.")
     except subprocess.TimeoutExpired:
         logger.warning("git command timed out. Skipping git initialization.")
     except subprocess.CalledProcessError as e:
-        logger.warning(f"git command failed: {e}")
+        logger.warning("git command failed: %s", e)
         if e.stderr:
-            logger.debug(f"git stderr: {e.stderr.decode('utf-8', errors='ignore')}")
+            logger.debug("git stderr: %s", e.stderr.decode("utf-8", errors="ignore"))
 
 
 def create_gitignore(project_root: Path, dry_run: bool = False) -> None:
@@ -170,11 +169,11 @@ def create_gitignore(project_root: Path, dry_run: bool = False) -> None:
 
     path = project_root / ".gitignore"
     if dry_run:
-        logger.info(f"[DRY RUN] Would create: {path}")
+        logger.info("[DRY RUN] Would create: %s", path)
         return
 
     path.write_text(gitignore, encoding="utf-8")
-    logger.debug(f"Created: {path}")
+    logger.debug("Created: %s", path)
 
 
 def create_settings_json(claude_dir: Path, dry_run: bool = False) -> None:
@@ -198,16 +197,16 @@ def create_settings_json(claude_dir: Path, dry_run: bool = False) -> None:
 
     path = claude_dir / "settings.json"
     if dry_run:
-        logger.info(f"[DRY RUN] Would create: {path}")
+        logger.info("[DRY RUN] Would create: %s", path)
         return
 
-    path.write_text(
-        json.dumps(settings, indent=2), encoding="utf-8"
-    )
-    logger.debug(f"Created: {path}")
+    path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    logger.debug("Created: %s", path)
 
 
-def create_claude_md(project_root: Path, project_name: str, seed_prompt: str, dry_run: bool = False) -> None:
+def create_claude_md(
+    project_root: Path, project_name: str, seed_prompt: str, dry_run: bool = False
+) -> None:
     """
     Create CLAUDE.md using the seed prompt as core context,
     and append a clear bootstrap section instructing Claude
@@ -271,14 +270,16 @@ def create_claude_md(project_root: Path, project_name: str, seed_prompt: str, dr
 
     path = project_root / "CLAUDE.md"
     if dry_run:
-        logger.info(f"[DRY RUN] Would create: {path}")
+        logger.info("[DRY RUN] Would create: %s", path)
         return
 
     path.write_text(claude_md, encoding="utf-8")
-    logger.debug(f"Created: {path}")
+    logger.debug("Created: %s", path)
 
 
-def create_readme(project_root: Path, project_name: str, slug: str, dry_run: bool = False) -> None:
+def create_readme(
+    project_root: Path, project_name: str, slug: str, dry_run: bool = False
+) -> None:
     """Create README.md file."""
     readme = dedent(
         f"""
@@ -310,14 +311,16 @@ def create_readme(project_root: Path, project_name: str, slug: str, dry_run: boo
 
     path = project_root / "README.md"
     if dry_run:
-        logger.info(f"[DRY RUN] Would create: {path}")
+        logger.info("[DRY RUN] Would create: %s", path)
         return
 
     path.write_text(readme, encoding="utf-8")
-    logger.debug(f"Created: {path}")
+    logger.debug("Created: %s", path)
 
 
-def create_project_scaffold_skill(skills_dir: Path, project_name: str, dry_run: bool = False) -> None:
+def create_project_scaffold_skill(
+    skills_dir: Path, project_name: str, dry_run: bool = False
+) -> None:
     """
     Create a project-specific Skill that tells Claude how to bootstrap the repo.
     This is intentionally generic so it can be reused for many projects.
@@ -389,11 +392,11 @@ def create_project_scaffold_skill(skills_dir: Path, project_name: str, dry_run: 
 
     path = project_scaffold_dir / "SKILL.md"
     if dry_run:
-        logger.info(f"[DRY RUN] Would create: {path}")
+        logger.info("[DRY RUN] Would create: %s", path)
         return
 
     path.write_text(skill_md, encoding="utf-8")
-    logger.debug(f"Created: {path}")
+    logger.debug("Created: %s", path)
 
 
 def validate_existing_directory(project_root: Path, force: bool) -> None:
@@ -409,33 +412,37 @@ def validate_existing_directory(project_root: Path, force: bool) -> None:
     claude_dir = project_root / ".claude"
     if claude_dir.exists() and not force:
         logger.error(
-            f"Target directory already has .claude configuration: {project_root}\n"
-            f"This might overwrite existing Claude Code settings.\n"
-            f"Use --force if you really want to proceed."
+            "Target directory already has .claude configuration: %s\n"
+            "This might overwrite existing Claude Code settings.\n"
+            "Use --force if you really want to proceed.",
+            project_root,
         )
         sys.exit(1)
 
     if not force:
         logger.error(
-            f"Target directory already exists and is not empty: {project_root}\n"
-            f"Use --force if you really want to reuse it."
+            "Target directory already exists and is not empty: %s\n"
+            "Use --force if you really want to reuse it.",
+            project_root,
         )
         sys.exit(1)
 
 
-def main() -> None:
+def main() -> None:  # pylint: disable=too-many-statements
     """Main entry point."""
     parser = argparse.ArgumentParser(
         description="Scaffold a Claude Code project from a seed prompt.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=dedent("""
+        epilog=dedent(
+            """
             Examples:
               %(prog)s prompt.md
               %(prog)s prompt.md --project-name "My Project"
               %(prog)s prompt.md --dry-run
               %(prog)s prompt.md --skip-git
               %(prog)s prompt.md --verbose
-        """)
+        """
+        ),
     )
     parser.add_argument(
         "prompt_path",
@@ -446,7 +453,10 @@ def main() -> None:
         "--project-name",
         type=str,
         default=None,
-        help="Optional explicit project name. Defaults to first H1 in the prompt, or the file name.",
+        help=(
+            "Optional explicit project name. "
+            "Defaults to first H1 in the prompt, or the file name."
+        ),
     )
     parser.add_argument(
         "--git-root",
@@ -473,7 +483,10 @@ def main() -> None:
         "--commit-message",
         type=str,
         default="Initial Claude Code scaffold",
-        help="Custom commit message for initial commit. Default: 'Initial Claude Code scaffold'",
+        help=(
+            "Custom commit message for initial commit. "
+            "Default: 'Initial Claude Code scaffold'"
+        ),
     )
     parser.add_argument(
         "--verbose",
@@ -496,15 +509,15 @@ def main() -> None:
     # Validate and read prompt
     prompt_path = Path(args.prompt_path).expanduser().resolve()
     if not prompt_path.is_file():
-        logger.error(f"Seed prompt not found: {prompt_path}")
+        logger.error("Seed prompt not found: %s", prompt_path)
         sys.exit(1)
 
     seed_prompt = read_file(prompt_path)
     project_name = args.project_name or detect_project_name(prompt_path, seed_prompt)
     slug = slugify(project_name)
 
-    logger.info(f"Project name: {project_name}")
-    logger.info(f"Project slug: {slug}")
+    logger.info("Project name: %s", project_name)
+    logger.info("Project slug: %s", slug)
 
     # Determine project root
     home = Path(os.environ.get("HOME", str(Path.home())))
@@ -512,7 +525,7 @@ def main() -> None:
     ensure_dir(git_root, args.dry_run)
 
     project_root = git_root / slug
-    logger.info(f"Target directory: {project_root}")
+    logger.info("Target directory: %s", project_root)
 
     # Validate existing directory
     if not args.dry_run:
@@ -538,10 +551,10 @@ def main() -> None:
 
     seed_path = config_dir / "SEED_PROMPT.md"
     if args.dry_run:
-        logger.info(f"[DRY RUN] Would create: {seed_path}")
+        logger.info("[DRY RUN] Would create: %s", seed_path)
     else:
         seed_path.write_text(seed_prompt, encoding="utf-8")
-        logger.debug(f"Created: {seed_path}")
+        logger.debug("Created: %s", seed_path)
 
     # Initialize git
     if not args.skip_git:
@@ -563,7 +576,10 @@ def main() -> None:
     print("  claude")
     print()
     print("In Claude Code, say something like:")
-    print('  "Load the `project-scaffold` skill and execute the bootstrap plan described in CLAUDE.md."')
+    print(
+        '  "Load the `project-scaffold` skill and execute the bootstrap plan '
+        'described in CLAUDE.md."'
+    )
 
 
 if __name__ == "__main__":

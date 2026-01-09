@@ -1,0 +1,108 @@
+name: PR Checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  pr-title-check:
+    name: PR Title Check
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+
+    steps:
+      - name: Check PR title format
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+          requireScope: false
+
+  pr-size-check:
+    name: PR Size Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check PR size
+        run: |
+          # Get the number of changed lines
+          ADDITIONS=$(git diff --numstat origin/${{ github.base_ref }}...HEAD | awk '{sum+=$1} END {print sum}')
+          DELETIONS=$(git diff --numstat origin/${{ github.base_ref }}...HEAD | awk '{sum+=$2} END {print sum}')
+          TOTAL=$((ADDITIONS + DELETIONS))
+
+          echo "Lines added: $ADDITIONS"
+          echo "Lines deleted: $DELETIONS"
+          echo "Total lines changed: $TOTAL"
+
+          # Warn if PR is large (>500 lines)
+          if [ $TOTAL -gt 500 ]; then
+            echo "::warning::This PR is quite large ($TOTAL lines changed). Consider breaking it into smaller PRs for easier review."
+          fi
+
+  code-review:
+    name: Automated Code Review
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Check for common issues
+        run: |
+          echo "::group::Checking for debugging artifacts"
+          # Check for print statements (excluding the main script's intentional prints)
+          if git diff origin/${{ github.base_ref }}...HEAD | grep -E "^\+.*print\(" | grep -v "def main" | grep -v "# Final output" || true; then
+            echo "::warning::Found print() statements in changes. Consider using logging instead."
+          fi
+
+          # Check for TODO/FIXME comments
+          if git diff origin/${{ github.base_ref }}...HEAD | grep -E "^\+.*(TODO|FIXME|XXX|HACK)" || true; then
+            echo "::notice::Found TODO/FIXME comments in changes."
+          fi
+          echo "::endgroup::"
+
+      - name: Run diff quality checks
+        run: |
+          echo "::group::Running quality checks on changed code"
+          # Get list of changed Python files
+          CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep "\.py$" || true)
+
+          if [ -n "$CHANGED_FILES" ]; then
+            for file in $CHANGED_FILES; do
+              if [ -f "$file" ]; then
+                echo "Checking $file..."
+                ruff check "$file" || true
+                pylint "$file" || true
+              fi
+            done
+          fi
+          echo "::endgroup::"

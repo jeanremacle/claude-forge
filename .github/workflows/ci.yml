@@ -1,0 +1,223 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality-checks:
+    name: Code Quality Checks
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run Ruff linter
+        run: |
+          echo "::group::Ruff Linter"
+          ruff check claude-forge.py
+          echo "::endgroup::"
+
+      - name: Check Black formatting
+        run: |
+          echo "::group::Black Formatter"
+          black --check claude-forge.py
+          echo "::endgroup::"
+
+      - name: Run mypy type checker
+        run: |
+          echo "::group::Mypy Type Checker"
+          mypy claude-forge.py
+          echo "::endgroup::"
+
+      - name: Run Pylint
+        run: |
+          echo "::group::Pylint"
+          pylint claude-forge.py
+          echo "::endgroup::"
+
+      - name: Run Bandit security scanner
+        run: |
+          echo "::group::Bandit Security Scanner"
+          bandit -r claude-forge.py
+          echo "::endgroup::"
+
+      - name: Test script execution
+        run: |
+          echo "::group::Script Execution Test"
+          python claude-forge.py --help
+          echo "::endgroup::"
+
+      - name: Test dry-run mode
+        run: |
+          echo "::group::Dry Run Test"
+          # Create a test prompt file
+          echo "# Test Project" > /tmp/test-prompt.md
+          echo "This is a test project." >> /tmp/test-prompt.md
+
+          # Run in dry-run mode
+          python claude-forge.py /tmp/test-prompt.md --dry-run --skip-git
+          echo "::endgroup::"
+
+  security-audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run pip-audit for dependency vulnerabilities
+        run: |
+          pip install pip-audit
+          pip-audit --require-hashes --disable-pip || true
+
+      - name: Run comprehensive Bandit scan
+        run: |
+          bandit -r claude-forge.py -f json -o bandit-report.json || true
+          bandit -r claude-forge.py
+
+      - name: Upload Bandit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bandit-security-report
+          path: bandit-report.json
+          retention-days: 30
+
+  code-coverage:
+    name: Code Quality Report
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Generate Pylint report
+        run: |
+          pylint claude-forge.py --output-format=json > pylint-report.json || true
+          pylint claude-forge.py
+
+      - name: Upload Pylint report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pylint-report
+          path: pylint-report.json
+          retention-days: 30
+
+  integration-test:
+    name: Integration Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Configure git
+        run: |
+          git config --global user.email "ci@github.com"
+          git config --global user.name "GitHub CI"
+
+      - name: Run full integration test
+        run: |
+          # Create a test prompt file
+          mkdir -p /tmp/test-prompts
+          cat > /tmp/test-prompts/test-project.md << 'EOF'
+          # Test Integration Project
+
+          This is a comprehensive test of the Claude Forge scaffolding tool.
+
+          ## Purpose
+
+          Test that all features work correctly in CI environment.
+          EOF
+
+          # Run the script with a custom git root
+          python claude-forge.py \
+            /tmp/test-prompts/test-project.md \
+            --git-root /tmp/test-projects \
+            --verbose
+
+          # Verify the output
+          echo "::group::Verifying created project structure"
+          ls -la /tmp/test-projects/test-integration-project/
+          test -f /tmp/test-projects/test-integration-project/CLAUDE.md
+          test -f /tmp/test-projects/test-integration-project/README.md
+          test -f /tmp/test-projects/test-integration-project/.gitignore
+          test -d /tmp/test-projects/test-integration-project/.claude/skills/project-scaffold
+          test -f /tmp/test-projects/test-integration-project/.claude/skills/project-scaffold/SKILL.md
+          test -f /tmp/test-projects/test-integration-project/.claude/settings.json
+          test -d /tmp/test-projects/test-integration-project/.git
+          echo "✓ All expected files and directories exist"
+          echo "::endgroup::"
+
+  build-status:
+    name: Build Status
+    runs-on: ubuntu-latest
+    needs: [quality-checks, security-audit, code-coverage, integration-test]
+    if: always()
+
+    steps:
+      - name: Check build status
+        run: |
+          if [ "${{ needs.quality-checks.result }}" != "success" ] || \
+             [ "${{ needs.security-audit.result }}" != "success" ] || \
+             [ "${{ needs.code-coverage.result }}" != "success" ] || \
+             [ "${{ needs.integration-test.result }}" != "success" ]; then
+            echo "❌ One or more checks failed"
+            exit 1
+          else
+            echo "✅ All checks passed successfully!"
+          fi
