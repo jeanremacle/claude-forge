@@ -18,15 +18,24 @@ git clone <repository-url>
 cd claude-forge
 
 # Create virtual environment with pyenv
-pyenv virtualenv 3.11.0 claude-forge
+pyenv virtualenv 3.13.2 claude-forge
 pyenv local claude-forge
 
 # Install dependencies
+# For basic usage (core script needs no external deps):
+pip install --upgrade pip
+
+# For development with testing, linting, and tooling:
 pip install -r requirements.txt
 
-# Make the script executable
+# For full development environment:
+pip install -r requirements-dev.txt
+
+# Make the script executable (optional)
 chmod +x claude-forge.py
 ```
+
+**Note**: The core `claude-forge.py` script uses **only Python standard library** and has zero external dependencies. The `requirements.txt` provides optional development tools for testing, linting, and packaging.
 
 ## Usage
 

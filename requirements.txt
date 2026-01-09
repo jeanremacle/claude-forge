@@ -1,9 +1,28 @@
-# Core dependencies - the script uses only Python standard library
-# No external dependencies required for basic functionality
+# Claude Forge Requirements
+# =========================
+# The core script uses only Python standard library (no external deps needed)
+# But these are recommended for development, testing, and production use:
 
-# Development dependencies (optional)
-# Uncomment if you want to contribute to development:
-# pytest>=7.4.0
-# black>=23.0.0
-# mypy>=1.5.0
-# pylint>=2.17.0
+# Development Tools
+# -----------------
+pytest>=8.0.0              # Testing framework
+pytest-cov>=4.1.0          # Code coverage
+black>=24.0.0              # Code formatting
+mypy>=1.8.0                # Type checking
+pylint>=3.0.0              # Code linting
+ruff>=0.1.0                # Fast Python linter
+
+# Documentation
+# -------------
+markdown>=3.5.0            # For processing/validating seed prompts (optional enhancement)
+
+# Distribution
+# ------------
+setuptools>=69.0.0         # For packaging if you want to make it pip installable
+wheel>=0.42.0              # For building distributions
+
+# Utilities (Optional Enhancements)
+# ---------------------------------
+# rich>=13.7.0             # For better terminal output (future enhancement)
+# click>=8.1.0             # Alternative to argparse (if you want to refactor)
+# pyyaml>=6.0.1            # If you want YAML config support

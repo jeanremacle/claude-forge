@@ -1,0 +1,11 @@
+# Development Requirements
+# Install with: pip install -r requirements-dev.txt
+
+# Include base requirements
+-r requirements.txt
+
+# Additional dev-only tools
+ipython>=8.20.0            # Enhanced Python shell
+ipdb>=0.13.13              # IPython debugger
+pre-commit>=3.6.0          # Git hooks framework
+bandit>=1.7.6              # Security linter
