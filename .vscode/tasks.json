@@ -1,0 +1,356 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    // Formatting
+    {
+      "label": "Format with Black",
+      "type": "shell",
+      "command": "black",
+      "args": [".", "--line-length=100"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": "build"
+    },
+    {
+      "label": "Format Current File",
+      "type": "shell",
+      "command": "black",
+      "args": ["${file}", "--line-length=100"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+    // Linting
+    {
+      "label": "Lint with Ruff",
+      "type": "shell",
+      "command": "ruff",
+      "args": ["check", ".", "--fix"],
+      "problemMatcher": {
+        "owner": "ruff",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (\\w+) (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": "build"
+    },
+    {
+      "label": "Lint Current File",
+      "type": "shell",
+      "command": "ruff",
+      "args": ["check", "${file}", "--fix"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Lint with Pylint",
+      "type": "shell",
+      "command": "pylint",
+      "args": [".", "--max-line-length=100"],
+      "problemMatcher": {
+        "owner": "pylint",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+): (\\w+): (.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "group": "build"
+    },
+    // Type Checking
+    {
+      "label": "Type Check with MyPy",
+      "type": "shell",
+      "command": "mypy",
+      "args": [".", "--strict"],
+      "problemMatcher": {
+        "owner": "mypy",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+):(\\d+): (error|warning|note): (.+)$",
+          "file": 1,
+          "line": 2,
+          "severity": 3,
+          "message": 4
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": "build"
+    },
+    {
+      "label": "Type Check Current File",
+      "type": "shell",
+      "command": "mypy",
+      "args": ["${file}", "--strict"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    // Security
+    {
+      "label": "Security Check with Bandit",
+      "type": "shell",
+      "command": "bandit",
+      "args": ["-r", ".", "-ll", "-f", "screen"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": "build"
+    },
+    {
+      "label": "Security Check Current File",
+      "type": "shell",
+      "command": "bandit",
+      "args": ["-ll", "${file}"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    // Testing
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": "pytest",
+      "args": ["-v", "--cov", "--cov-report=html", "--cov-report=term"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Run Tests with Coverage",
+      "type": "shell",
+      "command": "pytest",
+      "args": [
+        "-v",
+        "--cov",
+        "--cov-report=html",
+        "--cov-report=term-missing",
+        "--cov-branch"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": "test"
+    },
+    {
+      "label": "Run Current Test File",
+      "type": "shell",
+      "command": "pytest",
+      "args": ["-v", "${file}"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "group": "test"
+    },
+    {
+      "label": "Open Coverage Report",
+      "type": "shell",
+      "command": "open",
+      "args": ["htmlcov/index.html"],
+      "windows": {
+        "command": "start",
+        "args": ["htmlcov/index.html"]
+      },
+      "linux": {
+        "command": "xdg-open",
+        "args": ["htmlcov/index.html"]
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    },
+    // Combined Quality Checks
+    {
+      "label": "Run All Quality Checks",
+      "dependsOn": [
+        "Format with Black",
+        "Lint with Ruff",
+        "Type Check with MyPy",
+        "Security Check with Bandit"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Full CI Check",
+      "dependsOn": [
+        "Run All Quality Checks",
+        "Run Tests with Coverage"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": true
+      }
+    },
+    // Dependencies
+    {
+      "label": "Install Requirements",
+      "type": "shell",
+      "command": "pip",
+      "args": ["install", "-r", "requirements.txt"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Install Dev Requirements",
+      "type": "shell",
+      "command": "pip",
+      "args": ["install", "-r", "requirements-dev.txt"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Update Requirements",
+      "type": "shell",
+      "command": "pip",
+      "args": ["install", "--upgrade", "-r", "requirements-dev.txt"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    // Project Management
+    {
+      "label": "Clean Build Artifacts",
+      "type": "shell",
+      "command": "rm",
+      "args": [
+        "-rf",
+        "__pycache__",
+        "*.pyc",
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".coverage",
+        "htmlcov",
+        "*.egg-info"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Show Python Info",
+      "type": "shell",
+      "command": "python",
+      "args": ["--version", "&&", "which", "python", "&&", "pip", "list"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    // Claude Forge specific
+    {
+      "label": "Claude Forge: Help",
+      "type": "shell",
+      "command": "python",
+      "args": ["claude-forge.py", "--help"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Claude Forge: Test Dry Run",
+      "type": "shell",
+      "command": "python",
+      "args": ["claude-forge.py", "${input:promptPath}", "--dry-run", "--verbose"],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "promptPath",
+      "type": "promptString",
+      "description": "Path to seed prompt markdown file",
+      "default": "prompt.md"
+    }
+  ]
+}

@@ -31,7 +31,9 @@ env/
 .pyenv/
 
 # IDEs
-.vscode/
+# Note: .vscode/ is intentionally tracked for this project to share development settings
+# Individual user settings should go in .vscode/settings.local.json (ignored)
+.vscode/settings.local.json
 .idea/
 *.swp
 *.swo

@@ -148,15 +148,91 @@ This project aims to create a web application for tracking personal fitness goal
 
 4. Claude will propose a folder structure based on your seed prompt and create it after approval.
 
+## VSCode Setup
+
+This project includes comprehensive VSCode configuration for Python development:
+
+### Opening the Workspace
+
+```bash
+# Open the workspace file directly
+code claude-forge.code-workspace
+```
+
+Or from within VSCode: `File > Open Workspace from File...` → select `claude-forge.code-workspace`
+
+### Features Included
+
+**Workspace Configuration:**
+- [claude-forge.code-workspace](claude-forge.code-workspace) - Complete workspace settings
+
+**VSCode Settings (`.vscode/`):**
+- [settings.json](.vscode/settings.json) - Python linting, formatting, testing
+- [extensions.json](.vscode/extensions.json) - Recommended extensions
+- [launch.json](.vscode/launch.json) - Debug configurations
+- [tasks.json](.vscode/tasks.json) - Build and test tasks
+
+**What You Get:**
+- ✅ **Linting**: Ruff (fast), Pylint (thorough), Bandit (security)
+- ✅ **Formatting**: Black with 100-char line length
+- ✅ **Type Checking**: MyPy with strict mode
+- ✅ **Testing**: Pytest with coverage reporting
+- ✅ **Debugging**: Pre-configured launch configs for the script
+- ✅ **Tasks**: One-click commands for all quality checks
+- ✅ **Git Integration**: GitLens, Git Graph
+
+### Recommended Extensions
+
+Open the workspace and VSCode will prompt you to install recommended extensions. Key ones:
+
+```
+ms-python.python              # Python language support
+ms-python.vscode-pylance      # Fast IntelliSense
+ms-python.black-formatter     # Black formatting
+charliermarsh.ruff            # Ruff linting
+eamodio.gitlens              # Enhanced Git
+sonarsource.sonarlint-vscode # Code quality
+usernamehw.errorlens         # Inline error display
+```
+
+### Using Tasks
+
+Press `Cmd+Shift+P` (Mac) or `Ctrl+Shift+P` (Windows/Linux) and type "Tasks":
+
+- **Run All Quality Checks** - Format, lint, type check, security scan
+- **Run Tests** - Execute pytest with coverage
+- **Full CI Check** - Complete validation pipeline
+- **Claude Forge: Test Dry Run** - Test the script
+
+Or use keyboard shortcuts:
+- `Cmd+Shift+B` - Default build task (all quality checks)
+- `Cmd+Shift+T` - Run tests
+
+### Debug Configurations
+
+Press `F5` or go to Run & Debug panel:
+
+1. **Claude Forge: Help** - Show help text
+2. **Claude Forge: Dry Run** - Test with a prompt file
+3. **Claude Forge: Debug with Prompt** - Full debugging
+4. **Python: Pytest All** - Debug tests
+
 ## Requirements
 
 - Python 3.8+
 - Git (optional, can skip with `--skip-git`)
 - pyenv (recommended for virtual environment management)
+- VSCode (optional, but highly recommended for development)
 
 ## Contributing
 
 Contributions welcome! Please feel free to submit a Pull Request.
+
+**For Contributors:**
+1. Open the workspace: `code claude-forge.code-workspace`
+2. Install dev dependencies: `pip install -r requirements-dev.txt`
+3. Run quality checks: Use "Run All Quality Checks" task
+4. Ensure tests pass: Use "Run Tests" task
 
 ## License
 

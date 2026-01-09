@@ -1,0 +1,58 @@
+{
+  "recommendations": [
+    // Python Development Essentials
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.black-formatter",
+    "charliermarsh.ruff",
+
+    // Testing & Debugging
+    "littlefoxteam.vscode-python-test-adapter",
+    "hbenl.vscode-test-explorer",
+
+    // Git Integration
+    "eamodio.gitlens",
+    "mhutchie.git-graph",
+    "donjayamanne.githistory",
+
+    // Code Quality & Security
+    "sonarsource.sonarlint-vscode",
+    "ms-vscode.makefile-tools",
+
+    // Documentation
+    "yzhang.markdown-all-in-one",
+    "davidanson.vscode-markdownlint",
+    "bierner.markdown-preview-github-styles",
+
+    // Productivity Tools
+    "aaron-bond.better-comments",
+    "usernamehw.errorlens",
+    "streetsidesoftware.code-spell-checker",
+    "wayou.vscode-todo-highlight",
+    "gruntfuggly.todo-tree",
+
+    // Environment Management
+    "donjayamanne.python-environment-manager",
+
+    // Configuration Files
+    "redhat.vscode-yaml",
+    "tamasfe.even-better-toml",
+    "editorconfig.editorconfig",
+
+    // Path & File Management
+    "christian-kohler.path-intellisense",
+    "vscode-icons-team.vscode-icons",
+
+    // Docker (optional, for containerized development)
+    "ms-azuretools.vscode-docker",
+
+    // AI Assistants (optional)
+    "github.copilot",
+    "github.copilot-chat"
+  ],
+  "unwantedRecommendations": [
+    // Avoid conflicts with our setup
+    "ms-python.pylint",
+    "ms-python.flake8"
+  ]
+}
