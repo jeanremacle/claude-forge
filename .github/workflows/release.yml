@@ -130,7 +130,7 @@ jobs:
           cp LICENSE dist/
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: distribution-package
           path: dist/
