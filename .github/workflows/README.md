@@ -6,9 +6,9 @@ This directory contains the GitHub Actions workflows for continuous integration 
 
 ### 1. **CI Workflow** ([ci.yml](ci.yml))
 
-**Triggers:** Push to `main`, Pull Requests, Manual dispatch
+**Triggers:** Push to `main` or `develop`, Pull Requests to `main` or `develop`, Manual dispatch
 
-The main continuous integration workflow that runs comprehensive quality checks:
+The main continuous integration workflow that runs comprehensive quality checks on both main and develop branches:
 
 #### Jobs:
 
@@ -41,9 +41,11 @@ The main continuous integration workflow that runs comprehensive quality checks:
 
 ### 2. **PR Checks Workflow** ([pr-checks.yml](pr-checks.yml))
 
-**Triggers:** Pull Request events (opened, synchronized, reopened, ready_for_review)
+**Triggers:** Pull Request events to `main` or `develop` (opened, synchronized, reopened, ready_for_review)
 
 Additional checks specific to pull requests:
+
+**Note:** This project follows a Git Flow branching strategy. Features should be developed on `feature/*` branches and merged into `develop`. See [BRANCHING_STRATEGY.md](../../BRANCHING_STRATEGY.md) for details.
 
 - **pr-title-check**: Validates PR titles follow conventional commit format
   - Supported types: feat, fix, docs, style, refactor, perf, test, build, ci, chore

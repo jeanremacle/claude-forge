@@ -263,15 +263,41 @@ All code must pass:
 - **Black**: Consistent formatting
 - **Ruff**: All linting rules
 
+## Branching Strategy
+
+This project follows a **Git Flow** inspired model:
+
+- **`main`**: Production-ready code, protected, releases tagged here
+- **`develop`**: Active development branch, integration branch, protected
+- **`feature/*`**: New features (branch from `develop`)
+- **`bugfix/*`**: Bug fixes (branch from `develop`)
+- **`hotfix/*`**: Critical fixes (branch from `main`)
+
+**Workflow:**
+```bash
+# Create feature branch
+git checkout develop
+git checkout -b feature/my-feature
+
+# Make changes, commit, and create PR to develop
+git add .
+git commit -m "feat: add my feature"
+git push -u origin feature/my-feature
+gh pr create --base develop
+```
+
+See [BRANCHING_STRATEGY.md](BRANCHING_STRATEGY.md) for complete documentation.
+
 ## Contributing
 
 Contributions welcome! Please feel free to submit a Pull Request.
 
 **For Contributors:**
 
-1. Open the workspace: `code claude-forge.code-workspace`
-2. Install dev dependencies: `pip install -r requirements-dev.txt`
-3. Run quality checks locally before pushing:
+1. Fork the repository
+2. Create a feature branch from `develop`: `git checkout -b feature/my-feature develop`
+3. Install dev dependencies: `pip install -r requirements-dev.txt`
+4. Run quality checks locally before pushing:
    ```bash
    # Run all checks
    ruff check claude-forge.py
@@ -280,9 +306,15 @@ Contributions welcome! Please feel free to submit a Pull Request.
    pylint claude-forge.py
    bandit -r claude-forge.py
    ```
-4. Use conventional commit messages: `feat:`, `fix:`, `docs:`, etc.
-5. Keep PRs focused and under 500 lines when possible
-6. Ensure all CI checks pass before requesting review
+5. Use conventional commit messages: `feat:`, `fix:`, `docs:`, etc.
+6. Keep PRs focused and under 500 lines when possible
+7. Create PR to `develop` branch (not `main`)
+8. Ensure all CI checks pass before requesting review
+
+**Branching Rules:**
+- All feature PRs → `develop`
+- Only release PRs → `main`
+- Hotfixes → `main` then merged back to `develop`
 
 ## GitHub MCP Integration
 
